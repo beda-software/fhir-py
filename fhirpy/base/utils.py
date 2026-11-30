@@ -4,6 +4,9 @@ from urllib.parse import parse_qs, quote, urlencode, urlparse
 
 from yarl import URL
 
+# Older Python 3.9 releases also accept semicolons as query separators.
+_PARSE_SEMICOLONS = "b" in parse_qs("a=1;b=2")
+
 
 class AttrDict(dict):
     def __init__(self, *args, **kwargs):
@@ -78,8 +81,9 @@ def parse_pagination_url(url):
     if URL(url).is_absolute():
         return url, None
     parsed = urlparse(url)
+    query = parsed.query.replace(";", "&") if _PARSE_SEMICOLONS else parsed.query
     # Preserve explicit empty values while continuing to ignore bare names.
-    query = "&".join(field for field in parsed.query.split("&") if "=" in field)
+    query = "&".join(field for field in query.split("&") if "=" in field)
     params = parse_qs(query, keep_blank_values=True)
     path = parsed.path
 

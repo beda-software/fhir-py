@@ -1,4 +1,5 @@
 from typing import Union
+from urllib.parse import parse_qs
 
 import pytest
 
@@ -246,6 +247,15 @@ class TestLibBase:
 
         assert path == "/Patient"
         assert params == {"cursor": ["AA+B", ""], "filter": [""], "trace": ["1"]}
+
+    @pytest.mark.parametrize("query", ["cursor=1;trace", "trace;cursor=1"])
+    def test_parse_pagination_url_preserves_semicolon_parsing(
+        self, client: Union[SyncFHIRClient, AsyncFHIRClient], query: str
+    ):
+        path, params = parse_pagination_url(f"/Patient?{query}")
+
+        assert path == "/Patient"
+        assert params == parse_qs(query)
 
     def test_accessing_property_as_attribute(self, client: Union[SyncFHIRClient, AsyncFHIRClient]):
         patient = client.resource(
