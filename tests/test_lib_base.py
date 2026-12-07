@@ -104,6 +104,16 @@ class TestLibBase:
             "id": "p1",
         }
 
+    def test_resource_with_client_field(self, client: Union[SyncFHIRClient, AsyncFHIRClient]):
+        resource = client.resource("Session", id="s1", client={"id": "app"})
+        assert resource.__client__ is client
+        assert resource["client"] == {"id": "app"}
+        assert resource.serialize() == {
+            "resourceType": "Session",
+            "id": "s1",
+            "client": {"id": "app"},
+        }
+
     def test_reference_is_not_provided_failed(self, client: Union[SyncFHIRClient, AsyncFHIRClient]):
         with pytest.raises(TypeError):
             client.reference()
