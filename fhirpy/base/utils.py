@@ -197,24 +197,44 @@ def get_by_path(data, path, default=None):
 
 
 def set_by_path(obj, path, value):
+    """
+    >>> resource = {}
+    >>> set_by_path(resource, ['name', 0, 'given', 0], 'Firstname')
+    >>> resource
+    {'name': [{'given': ['Firstname']}]}
+
+    >>> resource = {}
+    >>> set_by_path(resource, ['extension', 0, 0], 'value')
+    >>> resource
+    {'extension': [['value']]}
+    """
     cursor = obj
     last_part = path.pop()
+    parts = [*path, last_part]
+    # Lists created here start empty and get their first item appended when the
+    # path reaches index 0. Lists that already exist are not extended.
+    created_lists = set()
+
+    def new_container(next_part):
+        if isinstance(next_part, int):
+            container = []
+            created_lists.add(id(container))
+            return container
+        return {}
 
     for index, part in enumerate(path):
+        next_part = parts[index + 1]
         if isinstance(cursor, dict) and part not in cursor:
-            nextpart = ([*path, last_part])[index + 1]
-            try:
-                nnextpart = ([*path, last_part])[index + 2]
-            except IndexError:
-                nnextpart = ""
-
-            if isinstance(nextpart, int):
-                cursor[part] = [[] if isinstance(nnextpart, int) else {}]
-            else:
-                cursor[part] = {}
+            cursor[part] = new_container(next_part)
+        elif isinstance(cursor, list) and id(cursor) in created_lists and part == len(cursor):
+            cursor.append(new_container(next_part))
 
         cursor = cursor[part]
-    cursor[last_part] = value
+
+    if isinstance(cursor, list) and id(cursor) in created_lists and last_part == len(cursor):
+        cursor.append(value)
+    else:
+        cursor[last_part] = value
 
 
 def remove_prefix(s, prefix):
