@@ -8,7 +8,7 @@ from fhirpy.base.resource_protocol import (
     get_resource_type_from_class,
     get_resource_type_id_and_class,
 )
-from fhirpy.base.utils import clean_empty_values, remove_nulls_from_dicts
+from fhirpy.base.utils import clean_empty_values, remove_nulls_from_dicts, set_by_path
 
 
 def test_get_resource_type_from_class_for_pydantic_model_value():
@@ -90,3 +90,26 @@ def test_clean_empty_values():
     assert clean_empty_values({"item": [None, {"item": None}, {}]}) == {
         "item": [None, {"item": None}, None]
     }
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (["name", 0, "given", 0], {"name": [{"given": ["x"]}]}),
+        (["extension", 0, 0], {"extension": [["x"]]}),
+        (["a", 0, 0, "b"], {"a": [[{"b": "x"}]]}),
+        (["meta", "versionId"], {"meta": {"versionId": "x"}}),
+    ],
+)
+def test_set_by_path_creates_missing_containers(path, expected):
+    resource = {}
+    set_by_path(resource, path, "x")
+    assert resource == expected
+
+
+def test_set_by_path_does_not_extend_existing_lists():
+    resource = {"name": [{"family": "Doe"}]}
+    with pytest.raises(IndexError):
+        set_by_path(resource, ["name", 1, "family"], "Roe")
+    with pytest.raises(IndexError):
+        set_by_path({"a": [[]]}, ["a", 0, 0], "x")
