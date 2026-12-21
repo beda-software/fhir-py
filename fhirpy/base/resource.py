@@ -16,7 +16,7 @@ from fhirpy.base.utils import (
 class AbstractResource(Generic[TClient], dict, ABC):
     __client__: TClient
 
-    def __init__(self, client: TClient, **kwargs):
+    def __init__(self, client: TClient, /, **kwargs):
         self.__client__ = client
 
         super().__init__(**kwargs)
@@ -74,7 +74,7 @@ class AbstractResource(Generic[TClient], dict, ABC):
 
 
 class BaseResource(Generic[TClient, TResource, TReference], AbstractResource[TClient], ABC):
-    def __init__(self, client: TClient, resource_type: str, **kwargs):
+    def __init__(self, client: TClient, /, resource_type: str, **kwargs):
         def convert_fn(item):
             if isinstance(item, AbstractResource):
                 return item, True
