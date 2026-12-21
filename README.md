@@ -824,21 +824,26 @@ The same as AsyncFHIRReference but with sync methods
 The same as AsyncFHIRSearchSet but with sync methods
 
 
-# Run integration tests
-(need some test FHIR server to run with, e.g. https://docs.aidbox.app/installation/setup-aidbox.dev)
-1. Clone this repository:
-`https://github.com/beda-software/fhir-py.git`
+# Run tests
 
-2. Go to fhir-py folder and install dev dependencies:
+1. Clone this repository and go to the fhir-py folder:
 ```
+git clone https://github.com/beda-software/fhir-py.git
 cd fhir-py
-pip install -r requirements.txt
 ```
 
-If you've already installed fhir-py library and want to test the last changes, reinstall it by running `python setup.py install` (or uninstall `pip uninstall fhirpy`)
+2. Install the package in editable mode with the test dependencies:
+```
+pip install -e ".[test]" pytest-cov pydantic
+```
 
-3. Provide ENV variables `FHIR_SERVER_URL` and `FHIR_SERVER_AUTHORIZATION`, or edit tests/config.py
+3. Run the tests that need no FHIR server:
+```
+pytest tests/test_utils.py tests/test_lib_base.py tests/test_searchset.py
+```
 
-4. Run `pytest`
+4. The integration tests need a test FHIR server (Aidbox, see `docker-compose.tests.yaml`).
+Provide the ENV variables `FHIR_SERVER_URL` and `FHIR_SERVER_AUTHORIZATION`, or edit `tests/config.py`, and run `pytest`.
+With Docker and an `AIDBOX_LICENSE` in the environment, `./run_test.sh` starts the server and runs the whole suite as CI does.
 
 If you've found any bugs or think that some part of fhir-py is not compatible with FHIR spec, feel free to create an issue/pull request.
