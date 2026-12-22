@@ -22,7 +22,16 @@ class AbstractResource(Generic[TClient], dict, ABC):
         super().__init__(**kwargs)
 
     def __eq__(self, other):
-        return isinstance(other, AbstractResource) and self.reference == other.reference
+        if not isinstance(other, AbstractResource):
+            return False
+        # An unsaved resource has no reference yet, so it is only equal to itself
+        if self.reference is None:
+            return self is other
+        return self.reference == other.reference
+
+    def __ne__(self, other):
+        # Without this, `!=` would fall back to dict.__ne__ and compare contents
+        return not self == other
 
     def __setitem__(self, key, value):
         super().__setitem__(key, value)
